@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Таємний покупець — Meest China v3</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f0f2f5;color:#1a1a1a;font-size:14px}
+.header{background:#0061af;color:#fff;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.header-left{display:flex;align-items:center;gap:10px}
+.red-dot{width:11px;height:11px;background:#e60033;border-radius:50%;flex-shrink:0}
+.header-title{font-size:17px;font-weight:700;letter-spacing:-.2px}
+.header-sub{font-size:11px;opacity:.7;margin-top:2px}
+.header-date{font-size:11px;opacity:.65}
+.container{max-width:920px;margin:0 auto;padding:20px 16px 80px}
+
+/* Tabs */
+.persona-tabs{display:flex;gap:8px;margin-bottom:18px;background:#fff;border-radius:10px;padding:6px;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.tab-btn{flex:1;padding:10px 16px;border:none;border-radius:7px;background:transparent;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;color:#555;line-height:1.3}
+.tab-btn.active{background:#0061af;color:#fff}
+
+/* Persona desc */
+.persona-label{background:#e8f2fb;border-left:3px solid #0061af;border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:13px;color:#1a4a72;line-height:1.6}
+
+/* Progress */
+.progress-wrap{margin-bottom:18px}
+.progress-top{display:flex;justify-content:space-between;font-size:11px;color:#888;margin-bottom:5px}
+.progress{height:5px;background:#e9ecef;border-radius:3px;overflow:hidden}
+.progress-bar{height:100%;background:#0061af;border-radius:3px;transition:width .3s}
+
+/* Summary */
+.summary-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.metric-card{background:#fff;border-radius:10px;padding:14px 16px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.metric-label{font-size:11px;color:#888;margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px}
+.metric-val{font-size:24px;font-weight:600}
+
+/* Section group labels */
+.group-divider{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.9px;color:#888;padding:4px 0 6px;margin-top:8px;border-top:1px solid #e0e0e0}
+.group-divider.sales{color:#e60033;border-top-color:#f8d7da}
+.group-divider.final{color:#0061af;border-top-color:#cce0f5}
+
+/* Section */
+.section{background:#fff;border-radius:10px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.08);overflow:hidden}
+.section.sales-block{box-shadow:0 0 0 1.5px #e60033,0 1px 4px rgba(0,0,0,.08)}
+.section.final-block{box-shadow:0 0 0 1.5px #0061af,0 1px 4px rgba(0,0,0,.08)}
+.section-header{padding:12px 16px;background:#fafafa;border-bottom:1px solid #eee;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none}
+.sales-block .section-header{background:#fff8f8}
+.final-block .section-header{background:#f5f9ff}
+.section-title{font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:7px}
+.section-tag{font-size:10px;font-weight:600;padding:2px 7px;border-radius:10px;margin-left:4px}
+.tag-sales{background:#fde8ec;color:#c0002a}
+.tag-final{background:#dceeff;color:#004a8a}
+.badge{display:inline-block;font-size:11px;padding:3px 9px;border-radius:20px;font-weight:600;flex-shrink:0}
+.badge-ok{background:#d4edda;color:#1a6b30}
+.badge-warn{background:#fff3cd;color:#856404}
+.badge-bad{background:#f8d7da;color:#842029}
+.badge-na{background:#e9ecef;color:#777}
+.collapse-icon{font-size:11px;color:#bbb;transition:transform .2s;margin-left:6px}
+.collapsed .collapse-icon{transform:rotate(-90deg)}
+
+/* Criteria */
+.criteria-row{padding:11px 16px;border-bottom:1px solid #f2f2f2}
+.criteria-row:last-child{border-bottom:none}
+.criteria-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:6px}
+.criteria-name{font-size:13px;line-height:1.45;flex:1;color:#222}
+.stars{display:flex;gap:3px;flex-shrink:0}
+.star{width:23px;height:23px;cursor:pointer;font-size:17px;display:flex;align-items:center;justify-content:center;color:#ddd;transition:color .1s,transform .1s;line-height:1}
+.star:hover{transform:scale(1.25);color:#f5a623}
+.star.on{color:#f5a623}
+.note-field{width:100%;font-size:12px;border:1px solid #e4e4e4;border-radius:6px;padding:6px 10px;resize:none;min-height:30px;background:#fafafa;color:#333;outline:none;font-family:inherit;line-height:1.4;transition:border-color .15s}
+.note-field:focus{border-color:#0061af;background:#fff}
+.note-field::placeholder{color:#bbb}
+
+/* Actions */
+.actions{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.btn{padding:11px 22px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .15s;white-space:nowrap}
+.btn-primary{background:#0061af;color:#fff;flex:1}
+.btn-primary:hover{background:#0052a0}
+.btn-danger{background:#e60033;color:#fff}
+.btn-danger:hover{background:#c9002c}
+
+/* Modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex}
+.modal{background:#fff;border-radius:12px;max-width:760px;width:100%;max-height:88vh;display:flex;flex-direction:column;overflow:hidden}
+.modal-header{padding:15px 20px;border-bottom:1px solid #eee;display:flex;align-items:center;justify-content:space-between}
+.modal-header h2{font-size:15px;font-weight:600}
+.modal-close{background:none;border:none;font-size:20px;cursor:pointer;color:#999;line-height:1}
+.modal-body{padding:18px 20px;overflow-y:auto;font-size:12.5px;white-space:pre-wrap;line-height:1.8;color:#1a1a1a;font-family:'Courier New',monospace;flex:1}
+.modal-footer{padding:12px 20px;border-top:1px solid #eee;display:flex;gap:10px}
+
+@media(max-width:600px){
+  .summary-bar{grid-template-columns:1fr 1fr}
+  .actions{flex-direction:column}
+  .tab-btn{font-size:12px;padding:8px 10px}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <div class="red-dot"></div>
+    <div>
+      <div class="header-title">MEEST CHINA</div>
+      <div class="header-sub">Таємний покупець · Аудит комерційних продажів · v3.0</div>
+    </div>
+  </div>
+  <div class="header-date" id="date-display"></div>
+</div>
+
+<div class="container">
+  <div class="persona-tabs">
+    <button class="tab-btn active" onclick="switchPersona(0)">👤 Персона 1<br><span style="font-weight:400;font-size:11px">Досвідчений імпортер</span></button>
+    <button class="tab-btn" onclick="switchPersona(1)">👤 Персона 2<br><span style="font-weight:400;font-size:11px">Новачок з Rozetka</span></button>
+  </div>
+
+  <div id="persona-desc" class="persona-label"></div>
+
+  <div class="progress-wrap">
+    <div class="progress-top"><span id="progress-label">Прогрес заповнення</span><span id="progress-pct">0%</span></div>
+    <div class="progress"><div class="progress-bar" id="progress-bar" style="width:0%"></div></div>
+  </div>
+
+  <div class="summary-bar" id="summary-bar"></div>
+  <div id="sections-container"></div>
+
+  <div class="actions">
+    <button class="btn btn-primary" onclick="generateReport()">📋 Сформувати звіт</button>
+    <button class="btn btn-danger" onclick="confirmClear()">🗑 Очистити поточну персону</button>
+  </div>
+</div>
+
+<!-- Report Modal -->
+<div class="modal-overlay" id="report-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modal-title">Звіт таємного покупця — Meest China</h2>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="report-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="copyReport()">📋 Копіювати текст</button>
+      <button class="btn" style="background:#eee;color:#333" onclick="closeModal()">Закрити</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+// DATA — Персони, секції, критерії
+// group: 'base' | 'sales' | 'final'
+// funnelStage: 0=Контакт, 1=Потреби, 2=Рішення, 3=Follow-up
+// ─────────────────────────────────────────────
+const personas = [
+// ══════════════════════════════════════════════
+// ПЕРСОНА 1
+// ══════════════════════════════════════════════
+{
+  name: "Персона 1 — Досвідчений імпортер",
+  desc: "Інтернет-магазин + офлайн-магазин у Полтаві. Хозтовари для кухні та ванної, аерогрилі, жіночі сумки (не брендові). Вже працює з доставкою з Китаю. Шукає альтернативного партнера.",
+  funnelLabels: ["1. Перший контакт","2. Виявлення потреб","3. Підбір рішення + Продаж","4. Follow-up"],
+  sections: [
+    { id:"p1s1", group:"base", funnelStage:0, title:"1. Перший контакт", icon:"🚪", items:[
+      { t:"Швидкість відповіді (зафіксуй хвилини)" },
+      { t:"Представлення менеджера (ім'я, компанія)" },
+      { t:"Представлення компанії та послуг" },
+      { t:"Встановлення контакту — відчуття «живої» комунікації" },
+      { t:"Впевненість у комунікації" },
+      { t:"Ініціативність — менеджер веде чи лише відповідає?" },
+      { t:"Запропонував наступний крок" }
+    ]},
+    { id:"p1s2", group:"base", funnelStage:1, title:"2. Виявлення потреб", icon:"🔍", items:[
+      { t:"Уточнив специфіку бізнесу" },
+      { t:"Уточнив канали продажів (маркетплейс, офлайн, сайт)" },
+      { t:"Уточнив обсяги та частоту поставок" },
+      { t:"Уточнив поточного перевізника" },
+      { t:"Уточнив причину пошуку нового партнера" },
+      { t:"Виявив болі клієнта" },
+      { t:"Уточнив плани розвитку" },
+      { t:"Зрозумів бізнес-задачу (не просто логістику)" }
+    ]},
+    { id:"p1s3", group:"base", funnelStage:2, title:"3. Підбір логістичного рішення", icon:"📦", items:[
+      { t:"Уточнив вимоги до термінів доставки" },
+      { t:"Уточнив пріоритет: швидкість чи економія" },
+      { t:"Пояснив типи доставки (поштова / комерційна / фрахтова)" },
+      { t:"Підібрав оптимальний варіант під мій профіль" },
+      { t:"Аргументував свою рекомендацію" },
+      { t:"Пояснив вплив вибору на собівартість товару" },
+      { t:"Запропонував альтернативи" }
+    ]},
+    { id:"p1s4", group:"base", funnelStage:2, title:"4. Експертиза по категоріях", icon:"🎓", items:[
+      { t:"Знає специфіку доставки хозтоварів" },
+      { t:"Знає специфіку доставки електротоварів (аерогриль)" },
+      { t:"Знає специфіку доставки сумок" },
+      { t:"Пояснив митні особливості по цих категоріях" },
+      { t:"Пояснив ризики та обмеження" },
+      { t:"Демонструє загальну експертизу по Китаю" }
+    ]},
+    { id:"p1s5", group:"sales", funnelStage:2, title:"5. Переваги компанії — що розповів?", icon:"💎", items:[
+      { t:"Власний склад у Китаї" },
+      { t:"Доставка з Кореї та Японії" },
+      { t:"Робота з різними маркетплейсами Китаю" },
+      { t:"Доставка товарів, які інші не доставляють" },
+      { t:"Перевірка товарів" },
+      { t:"Фотоогляд" },
+      { t:"Консолідація (збір від кількох постачальників)" },
+      { t:"Оплата постачальникам" },
+      { t:"Митне оформлення" },
+      { t:"Доставка по Україні вже в тарифі" },
+      { t:"Різновид поштових сервісів по Україні" },
+      { t:"Персональний менеджер" },
+      { t:"Наявність мобільного додатку" },
+      { t:"Різновид типів доставки (поштова / комерційна / фрахтова)" },
+      { t:"Продає цінність, а не тариф — загальна оцінка" }
+    ]},
+    { id:"p1s6", group:"sales", funnelStage:2, title:"6. Робота з конкурентами", icon:"⚔️", items:[
+      { t:"Реакція на згадку конкурентів (не злякався, впевнено відповів)" },
+      { t:"Аргументація без демпінгу (не знизив ціну одразу)" },
+      { t:"Захист цінності сервісу Meest China" },
+      { t:"Вміє працювати з клієнтом, який вже має перевізника" }
+    ]},
+    { id:"p1s7", group:"sales", funnelStage:2, title:"7. Робота із запереченнями", icon:"🛡️", items:[
+      { t:"«У конкурента дешевше» — реакція та аргументи", },
+      { t:"«Потрібно подумати» — що зробив менеджер?" },
+      { t:"«Не готовий змінювати партнера» — підхід" },
+      { t:"Виявлення справжньої причини заперечення" },
+      { t:"Пошук рішення, а не здача позицій" }
+    ]},
+    { id:"p1s8", group:"sales", funnelStage:2, title:"8. Cross-sell", icon:"➕", items:[
+      { t:"Запропонував інші типи доставки (поштова, комерційна, фрахтова)" },
+      { t:"Запропонував оплату постачальникам як окрему послугу" }
+    ]},
+    { id:"p1s9", group:"base", funnelStage:2, title:"9. Комерційна пропозиція (КП)", icon:"📄", items:[
+      { t:"Швидкість надсилання (до 24 год після звернення)" },
+      { t:"Персоналізація (під мій товар і бізнес)" },
+      { t:"Зрозумілість — без зайвого жаргону" },
+      { t:"Повнота (тарифи, строки, умови, контакти)" },
+      { t:"Професійне оформлення (логотип, верстка, дизайн)" },
+      { t:"Зручність перегляду та формат подачі" }
+    ]},
+    { id:"p1s10", group:"base", funnelStage:3, title:"10. Follow-up", icon:"🔄", items:[
+      { t:"Своєчасність (зателефонував / написав після КП)" },
+      { t:"Персоналізація (пам'ятає мій контекст)" },
+      { t:"Боротьба за клієнта (не здався після мовчання)" },
+      { t:"Спроба довести до угоди / наступного кроку" }
+    ]},
+    { id:"p1fin", group:"final", funnelStage:3, title:"Фінальна оцінка", icon:"⭐", items:[
+      { t:"Чи зрозумів менеджер мій бізнес?" },
+      { t:"Чи довірив би я вантаж на $10 000 цій компанії?" },
+      { t:"Чи відчув експертизу Meest China?" },
+      { t:"Чи залишив би заявку після цієї консультації?" },
+      { t:"Чи доніс менеджер переваги компанії (не лише тариф)?" },
+      { t:"Чи змінив би я перевізника після цього дзвінка?" },
+      { t:"Чи відчув, що з цим партнером буде просто та надійно?" }
+    ]}
+  ]
+},
+// ══════════════════════════════════════════════
+// ПЕРСОНА 2
+// ══════════════════════════════════════════════
+{
+  name: "Персона 2 — Новачок з Rozetka",
+  desc: "Продає на Rozetka. Ніколи не працював з Китаєм. Товари для тварин та китайські снеки. Побачив рекламу Meest China — зацікавився.",
+  funnelLabels: ["1. Перший контакт","2. Виявлення потреб","3. Підбір рішення + Освіта","4. Follow-up"],
+  sections: [
+    { id:"p2s1", group:"base", funnelStage:0, title:"1. Перший контакт", icon:"🚪", items:[
+      { t:"Швидкість відповіді (зафіксуй хвилини)" },
+      { t:"Простота та зрозумілість комунікації" },
+      { t:"Викликає довіру з перших слів" },
+      { t:"Прояв зацікавленості в моїй ситуації" },
+      { t:"Запропонував наступний крок" }
+    ]},
+    { id:"p2s2", group:"base", funnelStage:1, title:"2. Виявлення потреб", icon:"🔍", items:[
+      { t:"Що продає клієнт (уточнив категорію товару)" },
+      { t:"Де продає (маркетплейс, офлайн, комбіно)" },
+      { t:"Досвід імпорту (перший раз чи є досвід)" },
+      { t:"Цілі бізнесу (збільшити маржу? асортимент?)" },
+      { t:"Побоювання клієнта (виявив страхи)" },
+      { t:"Адаптація консультації під рівень новачка" }
+    ]},
+    { id:"p2s3", group:"base", funnelStage:2, title:"3. Підбір логістичного рішення", icon:"📦", items:[
+      { t:"Пояснив типи доставки (поштова / комерційна / фрахтова)" },
+      { t:"Пояснив різницю між ними простою мовою" },
+      { t:"Підібрав рішення для старту (з урахуванням що я новачок)" },
+      { t:"Аргументував свою рекомендацію" },
+      { t:"Допоміг обрати варіант, не перевантажив вибором" }
+    ]},
+    { id:"p2s4", group:"sales", funnelStage:2, title:"4. Рекомендації для старту", icon:"🗺️", items:[
+      { t:"Пояснив як почати працювати з Китаєм (покроково)" },
+      { t:"Де шукати постачальника" },
+      { t:"Як працює доставка від замовлення до отримання" },
+      { t:"Як працює сервіс викупу (актуально для комерційної доставки)" },
+      { t:"Чіткі наступні кроки для клієнта" },
+      { t:"Пояснення простою мовою, без логістичних термінів" }
+    ]},
+    { id:"p2s5", group:"sales", funnelStage:2, title:"5. Експертиза по категоріях", icon:"🎓", items:[
+      { t:"Знає специфіку доставки товарів для тварин" },
+      { t:"Знає специфіку доставки китайських снеків" },
+      { t:"Розповів про обмеження та заборонені товари" },
+      { t:"Пояснив які документи потрібні" },
+      { t:"Розповів про ризики по цих категоріях" },
+      { t:"Впевненість відповідей (не «я уточню і передзвоню» на базові питання)" }
+    ]},
+    { id:"p2s6", group:"sales", funnelStage:2, title:"6. Переваги компанії", icon:"💎", items:[
+      { t:"Розповів про досвід компанії" },
+      { t:"Розповів про інфраструктуру в Китаї (склад, команда)" },
+      { t:"Які послуги компанія надає (різновид)" },
+      { t:"Розповів про фотоогляд" },
+      { t:"Розповів про консолідацію" },
+      { t:"Розповів про підтримку / персонального менеджера" },
+      { t:"Згадав мобільний додаток" },
+      { t:"Загальне: доносить переваги компанії чи лише тариф?" }
+    ]},
+    { id:"p2s7", group:"sales", funnelStage:2, title:"7. Робота зі страхами новачка", icon:"🛡️", items:[
+      { t:"«Постачальник мене обдурить» — що відповів?" },
+      { t:"«Товар не прийде / загубиться» — що відповів?" },
+      { t:"«Буде затримка» — як розвіяв страх?" },
+      { t:"«Прийде брак» — є інструменти захисту?" },
+      { t:"«Перша поставка — дуже страшно» — підтримав?" },
+      { t:"«Можу втратити гроші» — дав відчуття безпеки?" },
+      { t:"Загальне: менеджер створює відчуття безпеки?" }
+    ]},
+    { id:"p2s8", group:"base", funnelStage:2, title:"8. Додаткові послуги", icon:"➕", items:[
+      { t:"Запропонував викуп, якщо побачив що клієнт схиляється до поштової доставки" },
+      { t:"Детальна перевірка товару" },
+      { t:"Запропонував фотоогляд" },
+      { t:"Запропонував консолідацію" },
+      { t:"Запропонував страхування" },
+      { t:"Розповів про інші сервіси" }
+    ]},
+    { id:"p2s9", group:"base", funnelStage:2, title:"9. Переваги — чи розповів?", icon:"✅", items:[
+      { t:"Доставка по Україні вже включена в тариф" },
+      { t:"Оформлення документів під ключ" },
+      { t:"Власні склади в Китаї" },
+      { t:"Відправка товарів щодня" },
+      { t:"Консолідація від кількох постачальників" },
+      { t:"Робота з різними поштовими сервісами в Україні" }
+    ]},
+    { id:"p2s10", group:"base", funnelStage:2, title:"10. Комерційна пропозиція", icon:"📄", items:[
+      { t:"Зрозумілість для людини без досвіду" },
+      { t:"Простота — не перевантажена термінами" },
+      { t:"Чіткі наступні кроки прописані в КП" },
+      { t:"Мотивує почати співпрацю" },
+      { t:"Чи потрібні додаткові уточнюючі питання після того, як отримав КП?" }
+    ]},
+    { id:"p2s11", group:"base", funnelStage:3, title:"11. Follow-up", icon:"🔄", items:[
+      { t:"Допомога після консультації (відповів на додаткові питання)" },
+      { t:"Відповіді на питання (голос, месенджери)" },
+      { t:"Супровід до першого замовлення" },
+      { t:"Не втрачає контакт після першого звернення" }
+    ]},
+    { id:"p2fin", group:"final", funnelStage:3, title:"Фінальна оцінка", icon:"⭐", items:[
+      { t:"Чи зрозумів менеджер, що я новачок?" },
+      { t:"Чи зрозуміло що робити далі після розмови?" },
+      { t:"Чи викликає компанія довіру?" },
+      { t:"Чи допоміг менеджер обрати рішення?" },
+      { t:"Чи проявляв зацікавленість у моєму бізнесі?" },
+      { t:"Чи виявляв потребу клієнта чи просто «відповідав»?" },
+      { t:"Чи швидка була реакція на запит?" },
+      { t:"Чи зрозуміла та зручна комерційна пропозиція?" },
+      { t:"Чи виникало відчуття «хочу спробувати» — адже все просто, зрозуміло, викликає довіру та надійність?" },
+      { t:"Чи виникало відчуття, що компанія є експертом та надійним партнером?" }
+    ]}
+  ]
+}
+];
+
+// ─────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────
+let activePersona = 0;
+let state = {0:{}, 1:{}};
+const STORAGE_KEY = 'meest_mystery_v3';
+
+function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e){} }
+function load() { try { const d = localStorage.getItem(STORAGE_KEY); if(d) state = JSON.parse(d); } catch(e){} }
+load();
+
+document.getElementById('date-display').textContent = new Date().toLocaleDateString('uk-UA',{day:'2-digit',month:'long',year:'numeric'});
+
+// ─────────────────────────────────────────────
+// INTERACTIONS
+// ─────────────────────────────────────────────
+function switchPersona(idx) {
+  activePersona = idx;
+  document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', i===idx));
+  render();
+}
+
+function setRating(persona, sid, itemIdx, val) {
+  const key = sid+'_'+itemIdx;
+  if(!state[persona][key]) state[persona][key] = {};
+  state[persona][key].rating = (state[persona][key].rating === val) ? 0 : val;
+  save(); render();
+}
+
+function setNote(persona, sid, itemIdx, val) {
+  const key = sid+'_'+itemIdx;
+  if(!state[persona][key]) state[persona][key] = {};
+  state[persona][key].note = val;
+  save();
+}
+
+function getScore(persona, sid, items) {
+  let sum=0, count=0;
+  items.forEach((_,i) => {
+    const k = sid+'_'+i;
+    if(state[persona][k] && state[persona][k].rating) { sum += state[persona][k].rating; count++; }
+  });
+  return count ? Math.round(sum/count*10)/10 : null;
+}
+
+function getFunnelScore(persona, stageIdx) {
+  const p = personas[persona];
+  let sum=0, count=0;
+  p.sections.filter(s => s.funnelStage === stageIdx).forEach(s => {
+    const sc = getScore(persona, s.id, s.items);
+    if(sc !== null) { sum += sc; count++; }
+  });
+  return count ? Math.round(sum/count*10)/10 : null;
+}
+
+function getTotalFilled(persona) {
+  return personas[persona].sections.reduce((a,s) =>
+    a + s.items.filter((_,i) => { const k=s.id+'_'+i; return state[persona][k]&&state[persona][k].rating; }).length, 0);
+}
+function getTotalItems(persona) {
+  return personas[persona].sections.reduce((a,s) => a + s.items.length, 0);
+}
+
+function toggleSection(id) {
+  const el = document.getElementById('body_'+id);
+  const sec = document.getElementById('sec_'+id);
+  if(el.style.display === 'none') { el.style.display='block'; sec.classList.remove('collapsed'); }
+  else { el.style.display='none'; sec.classList.add('collapsed'); }
+}
+
+function badgeHtml(sc) {
+  if(sc===null) return `<span class="badge badge-na">не оцінено</span>`;
+  if(sc>=4) return `<span class="badge badge-ok">★ ${sc}/5</span>`;
+  if(sc>=2.5) return `<span class="badge badge-warn">◐ ${sc}/5</span>`;
+  return `<span class="badge badge-bad">✗ ${sc}/5</span>`;
+}
+
+// ─────────────────────────────────────────────
+// RENDER
+// ─────────────────────────────────────────────
+function render() {
+  const p = personas[activePersona];
+  document.getElementById('persona-desc').textContent = p.desc;
+
+  let allScores = [];
+  p.sections.forEach(s => { const sc=getScore(activePersona,s.id,s.items); if(sc!==null) allScores.push(sc); });
+  const avg = allScores.length ? Math.round(allScores.reduce((a,b)=>a+b,0)/allScores.length*10)/10 : null;
+  const filled = getTotalFilled(activePersona);
+  const total = getTotalItems(activePersona);
+  const pct = Math.round(filled/total*100);
+
+  document.getElementById('progress-bar').style.width = pct+'%';
+  document.getElementById('progress-pct').textContent = pct+'%';
+
+  const avgColor = avg===null?'#aaa':avg>=4?'#1a6b30':avg>=2.5?'#856404':'#842029';
+  document.getElementById('summary-bar').innerHTML = `
+    <div class="metric-card"><div class="metric-label">Середній бал</div><div class="metric-val" style="color:${avgColor}">${avg===null?'—':avg+' / 5'}</div></div>
+    <div class="metric-card"><div class="metric-label">Заповнено</div><div class="metric-val">${filled} / ${total}</div></div>
+    <div class="metric-card"><div class="metric-label">Прогрес</div><div class="metric-val" style="color:#0061af">${pct}%</div></div>
+  `;
+
+  let prevGroup = null;
+  let html = '';
+  p.sections.forEach(s => {
+    if(s.group !== prevGroup) {
+      prevGroup = s.group;
+      if(s.group==='sales') html += `<div class="group-divider sales">🔴 Аудит продажів — ключові блоки</div>`;
+      else if(s.group==='final') html += `<div class="group-divider final">⭐ Фінальна оцінка</div>`;
+      else if(s.id==='p1s9'||s.id==='p2s8') html += `<div class="group-divider">Операційні блоки</div>`;
+    }
+    const sc = getScore(activePersona, s.id, s.items);
+    const sectionClass = s.group==='sales'?' sales-block':s.group==='final'?' final-block':'';
+    const tagHtml = s.group==='sales'?`<span class="section-tag tag-sales">Продажі</span>`:s.group==='final'?`<span class="section-tag tag-final">Фінал</span>`:'';
+
+    const rows = s.items.map((item,i) => {
+      const key = s.id+'_'+i;
+      const cur = state[activePersona][key] || {};
+      const stars = [1,2,3,4,5].map(v =>
+        `<span class="star ${cur.rating>=v?'on':''}" onclick="setRating(${activePersona},'${s.id}',${i},${v})">★</span>`
+      ).join('');
+      const noteVal = (cur.note||'').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+      return `<div class="criteria-row">
+        <div class="criteria-top">
+          <div class="criteria-name">${i+1}. ${item.t}</div>
+          <div class="stars">${stars}</div>
+        </div>
+        <textarea class="note-field" placeholder="Нотатка / дослівна цитата менеджера..." oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'" onchange="setNote(${activePersona},'${s.id}',${i},this.value)">${noteVal}</textarea>
+      </div>`;
+    }).join('');
+
+    html += `<div class="section${sectionClass}" id="sec_${s.id}">
+      <div class="section-header" onclick="toggleSection('${s.id}')">
+        <div class="section-title"><span>${s.icon}</span>${s.title}${tagHtml}</div>
+        <div style="display:flex;align-items:center">${badgeHtml(sc)}<span class="collapse-icon">▾</span></div>
+      </div>
+      <div id="body_${s.id}">${rows}</div>
+    </div>`;
+  });
+  document.getElementById('sections-container').innerHTML = html;
+}
+
+// ─────────────────────────────────────────────
+// REPORT
+// ─────────────────────────────────────────────
+function generateReport() {
+  const p = personas[activePersona];
+  const now = new Date().toLocaleString('uk-UA');
+  const lines = [];
+
+  lines.push('══════════════════════════════════════════════════════');
+  lines.push('   ЗВІТ ТАЄМНОГО ПОКУПЦЯ — MEEST CHINA');
+  lines.push(`   Персона: ${p.name}`);
+  lines.push(`   Дата: ${now}`);
+  lines.push('══════════════════════════════════════════════════════\n');
+
+  // Воронка
+  lines.push('▌ ВОРОНКА — ЗВЕДЕНА ОЦІНКА ПО СТАДІЯХ\n');
+  p.funnelLabels.forEach((label, idx) => {
+    const sc = getFunnelScore(activePersona, idx);
+    const filled = sc !== null ? '█'.repeat(Math.round(sc))+'░'.repeat(5-Math.round(sc)) : '─────';
+    const verdict = sc===null?'не оцінено':sc>=4?'✅ Добре':sc>=2.5?'⚠️ Є питання':'❌ Слабо';
+    lines.push(`  ${label}`);
+    lines.push(`  ${filled}  ${sc!==null?sc+'/5':''} ${verdict}\n`);
+  });
+
+  // По секціях
+  lines.push('▌ ДЕТАЛІ ПО БЛОКАХ\n');
+  p.sections.forEach(s => {
+    const sc = getScore(activePersona, s.id, s.items);
+    const tag = s.group==='sales'?' [АУДИТ ПРОДАЖІВ]':s.group==='final'?' [ФІНАЛЬНА ОЦІНКА]':'';
+    lines.push(`  ┌─ ${s.icon} ${s.title}${tag}  [${sc!==null?sc+'/5':'не оцінено'}]`);
+    s.items.forEach((item,i) => {
+      const k = s.id+'_'+i;
+      const d = state[activePersona][k] || {};
+      const stars = d.rating ? '★'.repeat(d.rating)+'☆'.repeat(5-d.rating) : '—————';
+      lines.push(`  │  ${i+1}. ${item.t}`);
+      lines.push(`  │     ${stars}${d.note?' → '+d.note:''}`);
+    });
+    lines.push(`  └${'─'.repeat(54)}\n`);
+  });
+
+  // Сильні / слабкі
+  const strong=[], weak=[], notScored=[];
+  p.sections.forEach(s => {
+    const sc = getScore(activePersona, s.id, s.items);
+    if(sc===null) { notScored.push(s.title); return; }
+    if(sc>=4) strong.push(`${s.icon} ${s.title} — ${sc}/5`);
+    if(sc<3) weak.push(`${s.icon} ${s.title} — ${sc}/5`);
+  });
+
+  lines.push('▌ СИЛЬНІ СТОРОНИ ✅');
+  (strong.length ? strong : ['— не виявлено або не оцінено']).forEach(x => lines.push('  • '+x));
+
+  lines.push('\n▌ СЛАБКІ СТОРОНИ / ЗОНИ РОЗВИТКУ ❌');
+  (weak.length ? weak : ['— не виявлено або не оцінено']).forEach(x => lines.push('  • '+x));
+
+  lines.push('\n▌ РЕКОМЕНДАЦІЇ');
+  lines.push('  1. Провести дебрифінг з командою продажів по блоках "Аудит продажів"');
+  lines.push('  2. Розробити скрипт: JTBD → Переваги компанії → Конкуренти → Заперечення');
+  lines.push('  3. Провести тренінг по cross-sell (особливо: викуп, фото, консолідація)');
+  lines.push('  4. Перевірити шаблон КП — персоналізація та зрозумілість для новачка');
+  lines.push('  5. Повторний аудит через 4–6 тижнів після впровадження змін');
+
+  lines.push('\n══════════════════════════════════════════════════════');
+
+  document.getElementById('modal-title').textContent = `Звіт — ${p.name}`;
+  document.getElementById('report-body').textContent = lines.join('\n');
+  document.getElementById('report-modal').classList.add('open');
+}
+
+function closeModal() { document.getElementById('report-modal').classList.remove('open'); }
+
+function copyReport() {
+  navigator.clipboard.writeText(document.getElementById('report-body').textContent).then(() => {
+    const btn = event.target;
+    btn.textContent = '✓ Скопійовано!';
+    setTimeout(() => { btn.textContent = '📋 Копіювати текст'; }, 2000);
+  });
+}
+
+function confirmClear() {
+  if(confirm(`Очистити всі оцінки та нотатки для ${personas[activePersona].name}?`)) {
+    state[activePersona] = {}; save(); render();
+  }
+}
+
+document.getElementById('report-modal').addEventListener('click', function(e) {
+  if(e.target === this) closeModal();
+});
+
+render();
+</script>
+</body>
+</html>
